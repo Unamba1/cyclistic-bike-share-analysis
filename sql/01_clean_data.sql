@@ -2,6 +2,7 @@
 SELECT
     COUNT(*) AS number_of_rides,
 	COUNT(DISTINCT ride_id) AS unique_rides,   
+    COUNT(*) - COUNT(DISTINCT ride_id) AS duplicate_ride_ids,
     COUNT(*) FILTER(WHERE ride_id IS NULL) AS null_ride_id,
 	COUNT(*) FILTER(WHERE rideable_type IS NULL) AS null_ride_type,
 	COUNT(*) FILTER(WHERE start_station_name IS NULL OR end_station_name IS NULL) AS null_location_names,
@@ -23,7 +24,7 @@ FROM tripdata
 WHERE ended_at <= started_at;
 
 
---checking for outlier
+--ride duration distribution check
 SELECT 
     MAX(EXTRACT(EPOCH FROM (ended_at::TIMESTAMP - started_at::TIMESTAMP)) / 60),
     PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY EXTRACT(EPOCH FROM (ended_at::TIMESTAMP - started_at::TIMESTAMP)) / 60),
